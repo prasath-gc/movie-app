@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🎬 Movie Info Finder</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 50px;
+            background: #eef2f3;
+        }
+
+        h1 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        input {
+            padding: 10px;
+            width: 250px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+
+        button {
+            padding: 10px 15px;
+            border-radius: 5px;
+            border: none;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+            margin-left: 10px;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+
+        #result {
+            margin-top: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .movie-card {
+            border: 1px solid #ccc;
+            padding: 20px;
+            border-radius: 10px;
+            width: 300px;
+            background: #fff;
+            box-shadow: 2px 2px 12px rgba(0,0,0,0.1);
+            text-align: left;
+        }
+
+        .movie-card h2 {
+            margin: 0 0 10px 0;
+            color: #007BFF;
+        }
+
+        .movie-card p {
+            margin: 5px 0;
+        }
+
+        .error {
+            color: red;
+        }
+    </style>
+</head>
+<body>
+    <h1>🎬 Movie Info Finder</h1>
+    <input type="text" id="title" placeholder="Enter movie name">
+    <button onclick="getMovie()">Search</button>
+
+    <div id="result"></div>
+
+    <script>
+        async function getMovie() {
+            const title = document.getElementById('title').value.trim();
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = '';
+
+            if(!title) {
+                resultDiv.innerHTML = '<p class="error">Please type a movie name</p>';
+                return;
+            }
+
+            try {
+                const res = await fetch(`/movie/${encodeURIComponent(title)}`);
+                if(res.status === 404) {
+                    resultDiv.innerHTML = '<p class="error">Movie not found 😢</p>';
+                    return;
+                }
+
+                const data = await res.json();
+
+                // Create movie card
+                const card = document.createElement('div');
+                card.className = 'movie-card';
+                card.innerHTML = `
+                    <h2>${data.title}</h2>
+                    <p><strong>Director:</strong> ${data.director}</p>
+                    <p><strong>Year:</strong> ${data.release_year}</p>
+                    <p><strong>Genre:</strong> ${data.genre}</p>
+                `;
+                resultDiv.appendChild(card);
+
+            } catch(err) {
+                resultDiv.innerHTML = '<p class="error">Error connecting to server</p>';
+            }
+        }
+    </script>
+</body>
+</html>
